@@ -36,7 +36,7 @@ const PORT = Number(process.env.PORT || 3001);
 const iniciar = async () => {
     try {
         await sequelize.authenticate();
-        await sequelize.sync();
+        await sequelize.sync({ alter: true });
         await app.listen({
             port: PORT, 
             host: "0.0.0.0"

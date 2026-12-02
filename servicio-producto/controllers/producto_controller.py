@@ -1,6 +1,6 @@
 from sqlalchemy.orm import Session
 from models.producto import Producto
-from schemas.producto import ProductoCreate
+from schemas.producto import ProductoCreate, ProductoUpdate
 
 
 def obtener_producto(db: Session):
@@ -25,10 +25,10 @@ def crear_producto(db: Session, producto: ProductoCreate):
     
 
 #Actualizar producto
-def actualizar_producto(db: Session, codigo: int, producto: ProductoCreate):
+def actualizar_producto(db: Session, codigo: int, producto: ProductoUpdate):
     db_producto = db.query(Producto).filter(Producto.codigo == codigo).first()
     if db_producto:
-        for key, value in producto.model_dump().items():
+        for key, value in producto.model_dump(exclude_unset=True).items():
             setattr(db_producto, key, value)
         db.commit()
         db.refresh(db_producto)

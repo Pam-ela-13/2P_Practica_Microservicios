@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from config.database import obtener_db
-from schemas.producto import ProductoCreate, ProductoResponse
+from schemas.producto import ProductoCreate, ProductoResponse, ProductoUpdate
 from controllers import producto_controller
 
 router = APIRouter(
@@ -26,12 +26,14 @@ def busca_producto(codigo: int, db: Session = Depends(obtener_db)):
 def registrar_producto(producto: ProductoCreate, db: Session = Depends(obtener_db)):
     return producto_controller.crear_producto(db, producto)
 
-#put actualizar producto
-@router.put("/{codigo}", response_model=ProductoResponse)
-def modificar_producto(codigo: int, producto: ProductoCreate, db: Session = Depends(obtener_db)):
+#actualizar parcialmente producto
+@router.patch("/{codigo}", response_model=ProductoResponse)
+def modificar_producto(codigo: int, producto: ProductoUpdate, db: Session = Depends(obtener_db)):
+    if not producto.model_fields_set:
+        raise HTTPException(422, "Debe proporcionar al menos un campo para actualizar")
     producto_actualizado = producto_controller.actualizar_producto(db, codigo, producto)
     if not producto_actualizado:
-        raise HTTPException(400, "Producto no encontrado")
+        raise HTTPException(404, "Producto no encontrado")
     return producto_actualizado
 
 #delete eliminar producto

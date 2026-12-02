@@ -1,6 +1,7 @@
 import { Controller, Delete, Param, Patch, Post, Body, Get } from '@nestjs/common';
 import { FacturaService } from './factura.service.js';
-import { DetalleFactura } from '../../models/detalle-factura.model.js';
+import type { DetalleFactura } from '../../models/detalle-factura.model.js';
+import type { CrearFacturaInput } from '../../models/factura.model.js';
 
 @Controller('facturas')
 export class FacturaController {
@@ -16,7 +17,7 @@ export class FacturaController {
     }
 
     @Post()
-    crear(@Body() data: any) {
+    crear(@Body() data: CrearFacturaInput) {
         return this.facturaService.crear(data);
     }
 

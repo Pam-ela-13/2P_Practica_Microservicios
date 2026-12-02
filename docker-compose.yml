@@ -2,16 +2,14 @@ services:
   postgres:
     image: postgres:16
     container_name: postgres
-    environment:
-      POSTGRES_DB: cliente
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: "123456"
+    env_file:
+      - ./servicio-cliente/.env
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
       - microservices-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres-d cliente"]
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -20,14 +18,14 @@ services:
       
 
   mongodb:
-    image: mongodb:8
+    image: mongo:8
     container_name: mongodb
     volumes:
       - mongodb_data:/data/db
     networks:
       - microservices-network
     healthcheck:
-      test: ["CMD", "mongosh", " --eval"," 'db.adminCommand(\"ping\")'"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -39,11 +37,11 @@ services:
       context: ./servicio-cliente
       dockerfile: Dockerfile
     container_name: servicio-cliente
+    env_file:
+      - ./servicio-cliente/.env
     environment:
-      DB_NAME: cliente
-      DB_USERNAME: postgres
-      DB_PASSWORD: 123456
       DB_HOST: postgres
+      DB_PORT: 5432
       PORT: 3001
     depends_on:
       postgres:
@@ -73,7 +71,7 @@ services:
     environment:
       DATABASE_URL: "mongodb://mongodb:27017/factura"
       PORT: 3003
-      PRODUCTOS_URL: "http://servicio-producto:3002/api/productos"
+      PRODUCT_SERVICE_URL: "http://servicio-producto:3002/api/productos"
       URL_CLIENTES: "http://servicio-cliente:3001/api/clientes"
     depends_on:
       mongodb:
@@ -87,8 +85,8 @@ services:
       context: ./api-gateway
       dockerfile: Dockerfile
     container_name: api-gateway
-    ports:
-      - "3000:3000"
+    env_file:
+      - ./api-gateway/.env
     environment:
       SERVER_PORT: 3000
       CLIENTE_SERVICE_URL: "http://servicio-cliente:3001"
@@ -101,6 +99,20 @@ services:
       servicio-producto:
         condition: service_started
       servicio-factura:
+        condition: service_started
+    networks:
+      - microservices-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "8443:443"
+    depends_on:
+      api-gateway:
         condition: service_started
     networks:
       - microservices-network

@@ -5,8 +5,7 @@ import {
     crearCliente,
     actualizarCliente,
     eliminarCliente,
-    validarDatos,
-    validarTelefono
+    validarDatos
 } from '../controllers/cliente.controller';
 
 export const valiDatos = (req: any, res: any, next: any) => {
@@ -16,16 +15,6 @@ export const valiDatos = (req: any, res: any, next: any) => {
     } catch (error) {
         console.log("Error en la validación de datos");
         res.code(400).send({"mensaje": "Error en la validación de datos"});
-    }
-};
-
-export const valiTelefono = (req: any, res: any, next: any) => {
-    try {
-        validarTelefono(req.body.telefono);
-        next();
-    } catch (error) {
-        console.log("Error en la validación del teléfono");
-        res.code(400).send({"mensaje": "Error en la validación del teléfono"});
     }
 };
 
@@ -58,18 +47,21 @@ export const clienteRouter = (app: FastifyInstance) => {
         }
     });
 
-    app.put<{ Params: { id: string } }>("/clientes/:id", async (req, res) => {
+    const actualizarPorId = async (req: any, res: any) => {
         const id = Number(req.params.id);
         if (!Number.isInteger(id) || id <= 0 || id > 2147483647) {
             return res.code(400).send({ mensaje: "El ID debe ser un entero positivo válido" });
         }
         try {
+            validarDatos(req.body);
             return await actualizarCliente(id, req.body);
         } catch (error) {
             const noExiste = error instanceof Error && error.message === "Cliente no encontrado";
             return res.code(noExiste ? 404 : 400).send({ mensaje: error instanceof Error ? error.message : "No se pudo actualizar el cliente" });
         }
-    });
+    };
+
+    app.patch<{ Params: { id: string } }>("/clientes/:id", actualizarPorId);
 
     app.delete<{ Params: { id: string } }>("/clientes/:id", async (req, res) => {
         const id = Number(req.params.id);
@@ -103,7 +95,7 @@ export const clienteRouter = (app: FastifyInstance) => {
             res.code(400).send({"mensaje": "Error al crear el cliente"});
         }
     });
-    app.put("/cliente/:id", async (req, res) =>{
+    app.patch("/cliente/:id", async (req, res) =>{
         try {
             const {id} =req.params as any;
             const cliente = req.body;
