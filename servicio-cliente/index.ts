@@ -18,13 +18,51 @@ console.log(`Servidor escuchando en http://localhost:${server.port}`);
 */
 
 import fastify from "fastify";
+import swagger from "@fastify/swagger";
+import swaggerUi from "@fastify/swagger-ui";
 import { clienteRouter } from "./src/router/cliente.route";
 import { sequelize } from "./src/config/database";
 const app = fastify({
     logger: true
 });
 
-app.register(clienteRouter, {prefix: "/api"});
+if (process.env.ENVIRONMENT === "development") {
+    app.register(swagger, {
+        openapi: {
+            info: {
+                title: "API Servicio Cliente",
+                description: "Documentación de la API para gestionar clientes",
+                version: "1.0.0"
+            },
+            servers: [
+                {
+                    url: "/",
+                    description: "Mismo origen (gateway o servicio local)"
+                }
+            ],
+            tags: [
+                {
+                    name: "Clientes",
+                    description: "Operaciones de gestión de clientes"
+                }
+            ],
+            components: {
+                securitySchemes: {
+                    BearerAuth: {
+                        type: "http",
+                        scheme: "bearer",
+                        bearerFormat: "JWT"
+                    }
+                }
+            },
+            security: [{ BearerAuth: [] }]
+        }
+    });
+    app.register(swaggerUi, {
+        routePrefix: "/docs/clientes"
+    });
+}
+app.register(clienteRouter, { prefix: "/api" });
 
 // EJEMPLO: app.register(ventaRouter, {prefix: "/api"});
 //gateway 3000

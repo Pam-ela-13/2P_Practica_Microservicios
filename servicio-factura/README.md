@@ -25,6 +25,15 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## API documentation
+
+With the service running, open Swagger UI at <http://localhost:3003/docs/facturas>.
+The OpenAPI JSON document is available at
+<http://localhost:3003/docs/facturas/openapi.json>.
+Authorize Swagger with a valid Bearer JWT before trying protected endpoints.
+Documentation is enabled only when `ENVIRONMENT=development`; with
+`ENVIRONMENT=production`, these routes return 404.
+
 ## Project setup
 
 ```bash

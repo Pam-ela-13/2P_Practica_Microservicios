@@ -37,12 +37,15 @@ services:
       context: ./servicio-cliente
       dockerfile: Dockerfile
     container_name: servicio-cliente
+    ports:
+      - "3001:3001"
     env_file:
       - ./servicio-cliente/.env
     environment:
       DB_HOST: postgres
       DB_PORT: 5432
       PORT: 3001
+      ENVIRONMENT: ${ENVIRONMENT:-development}
     depends_on:
       postgres:
         condition: service_healthy
@@ -55,8 +58,11 @@ services:
       context: ./servicio-producto
       dockerfile: Dockerfile
     container_name: servicio-producto
+    ports:
+      - "3002:3002"
     environment:
       DATABASE_URL: "sqlite:////app/data/producto.db"
+      ENVIRONMENT: ${ENVIRONMENT:-development}
     volumes:
       - ./servicio-producto/data:/app/data
     networks:
@@ -68,11 +74,14 @@ services:
       context: ./servicio-factura
       dockerfile: Dockerfile
     container_name: servicio-factura
+    ports:
+      - "3003:3003"
     environment:
       DATABASE_URL: "mongodb://mongodb:27017/factura"
       PORT: 3003
       PRODUCT_SERVICE_URL: "http://servicio-producto:3002/api/productos"
       URL_CLIENTES: "http://servicio-cliente:3001/api/clientes"
+      ENVIRONMENT: ${ENVIRONMENT:-development}
     depends_on:
       mongodb:
         condition: service_healthy
@@ -85,6 +94,8 @@ services:
       context: ./api-gateway
       dockerfile: Dockerfile
     container_name: api-gateway
+    ports:
+      - "3000:3000"
     env_file:
       - ./api-gateway/.env
     environment:
@@ -92,6 +103,7 @@ services:
       CLIENTE_SERVICE_URL: "http://servicio-cliente:3001"
       PRODUCTO_SERVICE_URL: "http://servicio-producto:3002"
       FACTURA_SERVICE_URL: "http://servicio-factura:3003"
+      ENVIRONMENT: ${ENVIRONMENT:-development}
       
     depends_on:
       servicio-cliente:

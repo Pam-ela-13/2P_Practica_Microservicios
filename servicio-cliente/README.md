@@ -1,5 +1,15 @@
 # servicio-cliente
 
+## Documentación de la API
+
+Con el servicio ejecutándose, abre Swagger UI en
+<http://localhost:3001/docs/clientes>. La especificación OpenAPI en JSON está
+disponible en <http://localhost:3001/docs/clientes/json>. Para probar rutas,
+autoriza Swagger con un JWT Bearer válido.
+
+La documentación solo está habilitada cuando `ENVIRONMENT=development`; con
+`ENVIRONMENT=production`, estas rutas responden 404.
+
 To install dependencies:
 
 ```bash

@@ -8,6 +8,8 @@ import {
     validarDatos
 } from '../controllers/cliente.controller';
 
+const clienteDocsSchema = { tags: ["Clientes"] };
+
 export const valiDatos = (req: any, res: any, next: any) => {
     try {
         validarDatos(req.body);
@@ -19,10 +21,10 @@ export const valiDatos = (req: any, res: any, next: any) => {
 };
 
 export const clienteRouter = (app: FastifyInstance) => {
-    app.get("/clientes", obtenerClientes);
+    app.get("/clientes", { schema: clienteDocsSchema }, obtenerClientes);
 
     // Ruta usada por api-gateway y por servicio-factura para validar clientes.
-    app.get<{ Params: { id: string } }>("/clientes/:id", async (req, res) => {
+    app.get<{ Params: { id: string } }>("/clientes/:id", { schema: clienteDocsSchema }, async (req, res) => {
         const id = Number(req.params.id);
         if (!Number.isInteger(id) || id <= 0 || id > 2147483647) {
             return res.code(400).send({ mensaje: "El ID debe ser un entero positivo válido" });
@@ -38,7 +40,7 @@ export const clienteRouter = (app: FastifyInstance) => {
         }
     });
 
-    app.post("/clientes", async (req, res) => {
+    app.post("/clientes", { schema: clienteDocsSchema }, async (req, res) => {
         try {
             const cliente = await crearCliente(req.body);
             return res.code(201).send(cliente);
@@ -61,9 +63,9 @@ export const clienteRouter = (app: FastifyInstance) => {
         }
     };
 
-    app.patch<{ Params: { id: string } }>("/clientes/:id", actualizarPorId);
+    app.patch<{ Params: { id: string } }>("/clientes/:id", { schema: clienteDocsSchema }, actualizarPorId);
 
-    app.delete<{ Params: { id: string } }>("/clientes/:id", async (req, res) => {
+    app.delete<{ Params: { id: string } }>("/clientes/:id", { schema: clienteDocsSchema }, async (req, res) => {
         const id = Number(req.params.id);
         if (!Number.isInteger(id) || id <= 0 || id > 2147483647) {
             return res.code(400).send({ mensaje: "El ID debe ser un entero positivo válido" });
@@ -76,7 +78,7 @@ export const clienteRouter = (app: FastifyInstance) => {
         }
     });
 
-    app.get("/cliente/:id", async (req, res) =>{
+    app.get("/cliente/:id", { schema: clienteDocsSchema }, async (req, res) =>{
         try {
             const {id} = req.params as any;
             await obtenerClienteId(id);
@@ -86,7 +88,7 @@ export const clienteRouter = (app: FastifyInstance) => {
         }
     });
 
-    app.post("/cliente", async (req, res) =>{
+    app.post("/cliente", { schema: clienteDocsSchema }, async (req, res) =>{
         try {
             const cliente = req.body;
             return res.code(201).send(await crearCliente(cliente));
@@ -95,7 +97,7 @@ export const clienteRouter = (app: FastifyInstance) => {
             res.code(400).send({"mensaje": "Error al crear el cliente"});
         }
     });
-    app.patch("/cliente/:id", async (req, res) =>{
+    app.patch("/cliente/:id", { schema: clienteDocsSchema }, async (req, res) =>{
         try {
             const {id} =req.params as any;
             const cliente = req.body;
@@ -106,7 +108,7 @@ export const clienteRouter = (app: FastifyInstance) => {
         }
     });
 
-    app.delete("/cliente/:id", async (req, res) =>{
+    app.delete("/cliente/:id", { schema: clienteDocsSchema }, async (req, res) =>{
         try {
             const {id} = req.params as any;
            return await eliminarCliente(id);
